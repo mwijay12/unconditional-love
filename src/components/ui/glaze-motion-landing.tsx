@@ -18,6 +18,10 @@ export function useFoundationMotion(){
    gsap.to('.hero-photo img',{scale:1.16,yPercent:6,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
    gsap.to('.hero-drawing',{rotation:30,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
    gsap.to('.reading-progress',{scaleX:1,ease:'none',scrollTrigger:{trigger:document.documentElement,start:'top top',end:'bottom bottom',scrub:.1}});
+   gsap.fromTo('.story-image img',{scale:1.22,yPercent:-5},{scale:1.02,yPercent:5,ease:'none',scrollTrigger:{trigger:'.story-interlude',start:'top bottom',end:'bottom top',scrub:1}});
+   gsap.fromTo('.story-content > p',{y:90,opacity:.55},{y:-35,opacity:1,ease:'none',scrollTrigger:{trigger:'.story-interlude',start:'top 85%',end:'bottom 30%',scrub:1}});
+   gsap.fromTo('.story-line path',{strokeDasharray:1200,strokeDashoffset:1200},{strokeDashoffset:0,ease:'none',scrollTrigger:{trigger:'.story-interlude',start:'top 80%',end:'bottom 40%',scrub:1}});
+
   },el);
   const glow=el.querySelector<HTMLElement>('.pointer-glow');
   const fine=window.matchMedia('(pointer: fine)');
