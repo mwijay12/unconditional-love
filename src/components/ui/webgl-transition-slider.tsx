@@ -14,7 +14,7 @@ const names: Effect[] = ['liquid','ink','pixels','slices','whip'];
 
 /** Photo carousel with an accessible, reduced-motion / WebGL fallback. */
 export function WebGLTransitionSlider({slides,effect='liquid',intensity=.7,duration=1.4,autoplay=6,className=''}:Props){
- const canvas=useRef<HTMLCanvasElement>(null); const engine=useRef<((i:number)=>void)|null>(null); const [index,setIndex]=useState(0); const [paused,setPaused]=useState(false); const [ready,setReady]=useState(false); const start=useRef(0);
+ const canvas=useRef<HTMLCanvasElement>(null); const engine=useRef<((i:number)=>void)|null>(null); const [index,setIndex]=useState(0); const indexRef=useRef(0); const [paused,setPaused]=useState(false); const [ready,setReady]=useState(false); const start=useRef(0);
  useEffect(()=>{const c=canvas.current;if(!c||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const gl=c.getContext('webgl',{alpha:true}); if(!gl)return;
   const shader=(type:number,src:string)=>{const s=gl.createShader(type)!;gl.shaderSource(s,src);gl.compileShader(s);return s};
@@ -26,7 +26,7 @@ export function WebGLTransitionSlider({slides,effect='liquid',intensity=.7,durat
   engine.current=(next)=>{cancelAnimationFrame(raf);current=target;target=next;progress=0;if(!loaded[current]||!loaded[target]){current=target;draw();return}const start=performance.now();const tick=(now:number)=>{const t=Math.min((now-start)/(duration*1000),1);progress=t*t*(3-2*t);draw();if(t<1)raf=requestAnimationFrame(tick);else{current=target;progress=0;draw()}};raf=requestAnimationFrame(tick)};
   const ro=new ResizeObserver(draw);ro.observe(c);return()=>{disposed=true;cancelAnimationFrame(raf);ro.disconnect();engine.current=null;images.forEach(i=>{i.onload=null});textures.forEach(t=>gl.deleteTexture(t));gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)};
  },[slides,effect,intensity,duration]);
- const go=(dir:number)=>setIndex(i=>{const next=(i+dir+slides.length)%slides.length;engine.current?.(next);return next});
+ const go=(dir:number)=>{const next=(indexRef.current+dir+slides.length)%slides.length;indexRef.current=next;setIndex(next);engine.current?.(next)};
  useEffect(()=>{if(!autoplay||paused||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const timer=setInterval(()=>go(1),autoplay*1000);return()=>clearInterval(timer)},[autoplay,paused,slides.length]);
  return <div className={`slider ${className}`} role="region" aria-roledescription="carousel" aria-label="Foundation photo stories" tabIndex={0} onKeyDown={e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}} onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)} onPointerDown={e=>{start.current=e.clientX}} onPointerUp={e=>{const d=e.clientX-start.current;if(Math.abs(d)>50)go(d<0?1:-1)}}>
   <img className="slider-image" src={slides[index].src} alt={slides[index].alt}/><canvas ref={canvas} className="slider-canvas" style={{opacity:ready?1:0}} aria-hidden="true"/><div className="slider-shade"/>
